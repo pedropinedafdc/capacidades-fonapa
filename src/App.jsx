@@ -5,26 +5,26 @@ import { supabase } from "./supabaseClient";
 
 
 const COLORS = {
-  primary: "#003B82",
-  dark: "#001F5B",
-  light: "#DCE8F5",
+  primary: "#166534",
+  dark: "#052E16",
+  light: "#DCFCE7",
   bg: "#F8FAFC",
   text: "#0F172A",
   muted: "#475569",
 };
 
 const KEY_INTEREST_OPTIONS = [
-  "Inteligencia Artificial y Analítica de Datos",
-  "Ciberseguridad y Protección de Datos",
-  "Ingeniería Biomédica y Tecnologías para la Salud",
-  "Sensores, IoT, Telecomunicaciones y Sistemas Embebidos",
-  "Agua, Medio Ambiente y Salud Pública Ambiental",
-  "Agricultura Inteligente, Agroecología e Inocuidad",
-  "Educación Inclusiva, Accesibilidad y Tecnologías Educativas",
-  "Psicología, Salud Mental y Bienestar Social",
-  "Movilidad Sostenible y Ciudades Inteligentes",
-  "Materiales, Manufactura e Infraestructura",
-  "Gestión Empresarial, Economía y Desarrollo Productivo",
+  "Analítica de datos e inteligencia climática",
+  "Gobernanza de datos y seguridad ambiental",
+  "Tecnologías aplicadas para resiliencia climática",
+  "Monitoreo ambiental, sensores e IoT",
+  "Agua, cuencas y seguridad hídrica",
+  "Agroecología, suelo y sistemas productivos sostenibles",
+  "Educación ambiental, participación e inclusión",
+  "Bienestar territorial y adaptación social",
+  "Movilidad, ciudades e infraestructura sostenible",
+  "Materiales, construcción e infraestructura resiliente",
+  "Economía circular, gestión institucional y desarrollo sostenible",
 ];
 
 
@@ -593,13 +593,13 @@ function summarize(text, max = 190) {
 function inferApplications(text) {
   const t = String(text || "").toLowerCase();
   const apps = [];
-  if (/rehabilit|neuro|ictus|exoesqueleto|bci|eeg|fes/.test(t)) apps.push("Rehabilitación y neurotecnología");
-  if (/diagn[oó]stic|c[aá]ncer|tumor|covid|asma|glucosa|imagen|resonancia/.test(t)) apps.push("Diagnóstico y apoyo clínico");
-  if (/salud mental|psicolog|suicid|violencia|demencia|bienestar/.test(t)) apps.push("Salud mental y bienestar");
-  if (/iot|sensor|monitoreo|bioseñal|telemetría|wearable|port[aá]til/.test(t)) apps.push("Monitoreo, sensores e IoT");
-  if (/agua|pesticida|epidemiolog|comunitaria|salud p[uú]blica|ambiente/.test(t)) apps.push("Salud pública y ambiente");
-  if (/odontolog|dental|implante|maxilofacial|biom[eé]dic|biomaterial|3d|manufactura aditiva/.test(t)) apps.push("Biomateriales, odontología e implantes");
-  if (/nlp|lenguaje|chatbot|llm|texto|conversational|transformer/.test(t)) apps.push("IA, NLP y analítica clínica");
+  if (/agua|hidric|caudal|turbidez|micropl[aá]stico|contaminante|pesticida|humedal/.test(t)) apps.push("Gestión de agua, cuencas y seguridad hídrica");
+  if (/ambiente|ambiental|ecosistema|clima|emisiones|contaminaci[oó]n|sustentable|sostenible/.test(t)) apps.push("Acción climática, mitigación y adaptación");
+  if (/movilidad|transporte|ciudad|urbana|gps|flota|emisiones|smart city/.test(t)) apps.push("Ciudades, movilidad e infraestructura sostenible");
+  if (/iot|sensor|monitoreo|bioseñal|telemetr[ií]a|wearable|port[aá]til|edge|fog/.test(t)) apps.push("Monitoreo ambiental, sensores e IoT");
+  if (/agricultura|agro|cultivo|suelo|ed[aá]fic|pesticida|rosas|granjas/.test(t)) apps.push("Agroecología, suelo y producción resiliente");
+  if (/material|construcci[oó]n|infraestructura|cemento|fem|estructura|manufactura|3d|biomaterial/.test(t)) apps.push("Materiales e infraestructura resiliente");
+  if (/nlp|lenguaje|chatbot|llm|texto|conversational|transformer|datos|machine learning/.test(t)) apps.push("Analítica de datos e inteligencia climática");
   return [...new Set(apps)].slice(0, 4);
 }
 
@@ -760,11 +760,39 @@ const KEY_INTEREST_BY_ID = {
   ],
 };
 
+const CLIMATE_INTEREST_LABELS = {
+  "Inteligencia Artificial y Analítica de Datos":
+    "Analítica de datos e inteligencia climática",
+  "Ciberseguridad y Protección de Datos":
+    "Gobernanza de datos y seguridad ambiental",
+  "Ingeniería Biomédica y Tecnologías para la Salud":
+    "Tecnologías aplicadas para resiliencia climática",
+  "Sensores, IoT, Telecomunicaciones y Sistemas Embebidos":
+    "Monitoreo ambiental, sensores e IoT",
+  "Agua, Medio Ambiente y Salud Pública Ambiental":
+    "Agua, cuencas y seguridad hídrica",
+  "Agricultura Inteligente, Agroecología e Inocuidad":
+    "Agroecología, suelo y sistemas productivos sostenibles",
+  "Educación Inclusiva, Accesibilidad y Tecnologías Educativas":
+    "Educación ambiental, participación e inclusión",
+  "Psicología, Salud Mental y Bienestar Social":
+    "Bienestar territorial y adaptación social",
+  "Movilidad Sostenible y Ciudades Inteligentes":
+    "Movilidad, ciudades e infraestructura sostenible",
+  "Materiales, Manufactura e Infraestructura":
+    "Materiales, construcción e infraestructura resiliente",
+  "Gestión Empresarial, Economía y Desarrollo Productivo":
+    "Economía circular, gestión institucional y desarrollo sostenible",
+};
+
+function toClimateInterest(label) {
+  return CLIMATE_INTEREST_LABELS[label] || label;
+}
 
 const researchers = rawResearchers.map((item) => {
   const tecnologias = splitTopics(item.key_topics);
   const aplicaciones = inferApplications(`${item.research_interest} ${item.key_topics}`);
-  const keyInterest = KEY_INTEREST_BY_ID[item.id] || [];
+  const keyInterest = (KEY_INTEREST_BY_ID[item.id] || []).map(toClimateInterest);
   const ods = inferOds(item);
 
   return {
@@ -777,9 +805,9 @@ const researchers = rawResearchers.map((item) => {
     tecnologias_resumidas: tecnologias.slice(0, 4),
     perfil_resumido: summarize(item.research_interest),
     area_estrategica: keyInterest[0] || "Capacidad científica",
-    aplicaciones_hospitalarias: aplicaciones.length
+    aplicaciones_climaticas: aplicaciones.length
       ? aplicaciones
-      : ["Exploración de colaboración interdisciplinaria"],
+      : ["Exploración de colaboración interdisciplinaria para acción climática"],
   };
 });
 
@@ -836,11 +864,11 @@ function Header({ onExplore }) {
             
 
             <h1 className="max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">
-              Capacidades de investigación e innovación aplicadas al sector salud
+              Capacidades para acción climática y protección del agua
             </h1>
 
             <p className="mt-6 max-w-3xl text-lg leading-8 text-blue-50 md:text-xl">
-              Explore capacidades científicas, tecnologías y líneas de investigación aplicables al sector salud.
+              Explore capacidades científicas y técnicas para apoyar la conservación, gestión hídrica y resiliencia climática en la cuenca del río Paute.
             </p>
 
             <button
@@ -855,13 +883,13 @@ function Header({ onExplore }) {
           <div className="rounded-3xl bg-white/95 p-6 shadow-2xl backdrop-blur">
             <p className="mb-6 text-center text-sm font-semibold uppercase tracking-wide" style={{ color: COLORS.muted }}
 >
-              KPIs de pertinencia y aplicabilidad
+              Pertinencia para FONAPA
             </p>
 
             <div className="mt-6 grid w-full grid-cols-3 gap-4">
               <div className="rounded-2xl p-4 text-center" style={{ backgroundColor: COLORS.light }}>
                 <p className="text-3xl font-semibold" style={{ color: COLORS.text }}>35</p>
-                <p className="mt-2 text-xs leading-5" style={{ color: COLORS.muted }}>Perfiles científicos</p>
+                <p className="mt-2 text-xs leading-5" style={{ color: COLORS.muted }}>Perfiles pertinentes</p>
               </div>
 
               <div className="rounded-2xl p-4 text-center" style={{ backgroundColor: COLORS.light }}>
@@ -871,7 +899,7 @@ function Header({ onExplore }) {
 
               <div className="rounded-2xl p-4 text-center" style={{ backgroundColor: COLORS.light }}>
                 <p className="text-3xl font-semibold" style={{ color: COLORS.text }}>84</p>
-                <p className="mt-2 text-xs leading-5" style={{ color: COLORS.muted }}>Tecnologías</p>
+                <p className="mt-2 text-xs leading-5" style={{ color: COLORS.muted }}>Líneas y tecnologías</p>
               </div>
               
             </div>
@@ -912,7 +940,7 @@ function CatalogCard({ item, onOpen, inCart, onToggleCart }) {
       </div>
       <div className="border-t border-slate-100 px-5 py-4">
         <div className="mb-3 flex flex-wrap gap-2">
-          {item.aplicaciones_hospitalarias.slice(0, 2).map((app) => <span key={app} className="rounded-full px-3 py-1 text-xs" style={{ backgroundColor: COLORS.light, color: COLORS.primary }}>{app}</span>)}
+          {item.aplicaciones_climaticas.slice(0, 2).map((app) => <span key={app} className="rounded-full px-3 py-1 text-xs" style={{ backgroundColor: COLORS.light, color: COLORS.primary }}>{app}</span>)}
         </div>
 <div className="flex flex-wrap gap-2">
   {item.key_interest.slice(0, 2).map((interest) => (
@@ -984,9 +1012,9 @@ function Profile({ selected, onBack, onCollaborate, inCart, onToggleCart, onOpen
           <p className="mt-3 text-lg leading-8" style={{ color: COLORS.text }}>{selected.perfil_resumido}</p>
 
           <div className="mt-8">
-            <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: COLORS.muted }}>Potencial de aplicación hospitalaria</p>
+            <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: COLORS.muted }}>Potencial de aplicación climática</p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
-              {selected.aplicaciones_hospitalarias.map((app) => <div key={app} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{app}</div>)}
+              {selected.aplicaciones_climaticas.map((app) => <div key={app} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{app}</div>)}
             </div>
           </div>
 
@@ -1144,7 +1172,7 @@ function InterestModal({ researcher, onClose }) {
         </div>
         <form onSubmit={handleSubmit} className="mt-6 grid gap-4 md:grid-cols-2">
           <input required value={form.contact_name} onChange={(e) => setForm({ ...form, contact_name: e.target.value })} className="rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-300" placeholder="Nombre de la persona interesada" />
-          <input required value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-300" placeholder="Cargo o área hospitalaria" />
+          <input required value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-300" placeholder="Cargo o área" />
           <input required value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} className="rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-300" placeholder="Correo" type="email" />
           <input className="rounded-2xl border border-slate-200 px-4 py-3 outline-none" value={researcher.nombre} readOnly />
           <select required value={form.interest_level} onChange={(e) => setForm({ ...form, interest_level: e.target.value })} className="rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-300 md:col-span-2">
@@ -1450,13 +1478,12 @@ function IntroLanding({ onEnter }) {
 
 
               <h1 className="max-w-5xl text-4xl font-semibold leading-tight tracking-tight md:text-6xl">
-                Capacidades científicas universitarias aplicadas al sector salud
+                FONAPA: capacidades científicas para agua, territorio y acción climática
               </h1>
 
               <p className="mt-6 max-w-3xl text-lg leading-8 text-blue-50 md:text-xl">
-                Plataforma interactiva para explorar investigadores, revisar capacidades
-                aplicadas a salud y guardar perfiles de interés antes de enviar
-                una solicitud institucional.
+                Plataforma interactiva para explorar capacidades que pueden apoyar la conservación
+                y gestión de los recursos hídricos en la cuenca del río Paute.
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
@@ -1498,7 +1525,7 @@ function IntroLanding({ onEnter }) {
                         1. Filtre perfiles científicos
                       </p>
                       <p className="mt-2 text-sm leading-6" style={{ color: COLORS.muted }}>
-                        Explore 35 perfiles por nombre, área, red temática, necesidad hospitalaria
+                        Explore 35 perfiles por nombre, área, línea hídrica, necesidad territorial
                         o palabra clave.
                       </p>
                     </div>
@@ -1515,8 +1542,8 @@ function IntroLanding({ onEnter }) {
                         2. Oriente la búsqueda por ODS
                       </p>
                       <p className="mt-2 text-sm leading-6" style={{ color: COLORS.muted }}>
-                        Use los 17 ODS vinculados para ubicar capacidades alineadas con salud,
-                        innovación, ambiente, inclusión o desarrollo productivo.
+                        Use los 17 ODS vinculados para ubicar capacidades alineadas con agua,
+                        conservación, territorio, innovación y desarrollo sostenible.
                       </p>
                     </div>
                   </div>
@@ -1541,11 +1568,11 @@ function IntroLanding({ onEnter }) {
 
                 <div className="rounded-2xl p-5" style={{ backgroundColor: COLORS.light }}>
                   <p className="text-sm font-semibold" style={{ color: COLORS.text }}>
-                    Colaboración directa
+                    Gestión hídrica territorial
                   </p>
                   <p className="mt-2 text-sm leading-6" style={{ color: COLORS.muted }}>
-                    Si desea trabajar con una persona específica, mantenga la solicitud directa
-                    dentro de la ficha del investigador.
+                    Identifique perfiles útiles para diagnósticos de fuentes de agua,
+                    conservación de ecosistemas y mecanismos de gestión local.
                   </p>
                 </div>
               </div>
@@ -1564,7 +1591,8 @@ function IntroLanding({ onEnter }) {
             <p className="mt-3 leading-7" style={{ color: COLORS.muted }}>
               Revise el catálogo para identificar investigadores relacionados con su área
               de interés. Puede filtrar por ODS, redes o áreas temáticas, tecnologías
-              y necesidades vinculadas al sector salud.
+              y necesidades vinculadas a la cuenca del Paute, fuentes de agua, conservación,
+              gestión territorial e infraestructura sostenible.
             </p>
           </div>
 
@@ -1715,11 +1743,11 @@ if (showIntro) {
         <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
             <p className="inline-flex items-center gap-2 text-sm font-medium" style={{ color: COLORS.primary }}><Filter size={16} /> Catálogo de capacidades</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight" style={{ color: COLORS.text }}>Investigadores pertinentes para colaboración en salud</h2>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight" style={{ color: COLORS.text }}>Investigadores pertinentes para seguridad hídrica y acción climática</h2>
             <p className="mt-3 max-w-3xl" style={{ color: COLORS.muted }}>
-              Primero explore y compare perfiles usando búsqueda y filtros. Luego puede abrir una ficha,
-              revisar detalles, entrar al perfil PURE, pedir una colaboración directa o añadir perfiles
-              a perfiles de interés para una solicitud institucional.
+              Explore perfiles vinculados con agua, conservación, territorio, infraestructura sostenible
+              y gestión ambiental. Luego abra una ficha, revise detalles y seleccione perfiles para
+              una posible solicitud institucional.
             </p>
           </div>
           <div className="relative w-full md:w-96">
@@ -1732,7 +1760,7 @@ if (showIntro) {
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <p className="text-sm font-semibold" style={{ color: COLORS.text }}>Para explorar</p>
             <p className="mt-1 text-sm leading-6" style={{ color: COLORS.muted }}>
-              Use búsqueda y filtros por ODS, redes o áreas temáticas, tecnología y necesidad.
+              Use búsqueda y filtros por ODS, líneas hídricas, tecnología y necesidad territorial.
             </p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
