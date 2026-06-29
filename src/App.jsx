@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Search, ExternalLink, ArrowLeft, HeartHandshake, Filter, Building2, ShoppingCart, Plus, Trash2, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "./supabaseClient";
+import { SUPABASE_TABLES } from "./supabaseTables";
 
 
 const COLORS = {
@@ -1132,7 +1133,7 @@ function InterestModal({ researcher, onClose }) {
 
     for (const payload of payloads) {
       const result = await supabase
-        .from("direct_collaboration_requests")
+        .from(SUPABASE_TABLES.directRequests)
         .insert(payload);
 
       error = result.error;
@@ -1273,7 +1274,7 @@ function CartCheckout({ open, researchers, cartIds, onClose, onRemove, onClear }
     };
 
     const { error } = await supabase
-      .from("priority_selections")
+      .from(SUPABASE_TABLES.prioritySelections)
       .insert(payload);
 
     if (error) {
